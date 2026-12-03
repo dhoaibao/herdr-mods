@@ -1,6 +1,6 @@
 import { View } from "gpui-kit";
 import { InputState, VirtualListScrollHandle } from "gpui-base";
-import { spaces, panes, focused, exec, watchFolder, props } from "herdr";
+import { spaces, panes, focused, exec, watchFolder, props, checking, window } from "herdr";
 import { loadPrs, loadCurrentPr, resetPrs } from "./prs.js";
 import { initConfig, loadConfig, resetConfig } from "./config.js";
 import { initRefs, loadRefs, resetRefs } from "./refs.js";
@@ -145,7 +145,13 @@ export default class GitPanel extends View {
       for (const k of CACHED) this[k] = hit[k];
     }
     this.refresh(cx);
-    cx.timer.every(5000, (cx) => this.refresh(cx));
+    // A timer registered during `herdr-app check` is torn down with a warning.
+    if (!checking())
+      cx.timer.every(5000, (cx) => {
+        // Mod timers keep running while the window is hidden or behind another app; don't poll git then.
+        if (window()?.visible === false || window()?.active === false) return;
+        this.refresh(cx);
+      });
   }
 
   // props().folder pins the graph to one folder (a pane or tab opened for a repo); otherwise it follows the focused terminal.
@@ -173,7 +179,8 @@ export default class GitPanel extends View {
   }
 
   refresh(cx, force = false) {
-    if (this.loading) return;
+    // `herdr-app check` only renders the first state: it must not start git.
+    if (checking() || this.loading) return;
     const { cwd, on } = this.where(),
       context = this.ctx();
     if (context !== this.context) {

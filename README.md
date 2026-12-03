@@ -75,7 +75,7 @@ Herdr hot-reloads mods, so no restart is needed.
 
 ### Usage
 
-Press `ctrl-shift-g` to open the overlay on the current folder. To open it as a tab with specific options:
+Press `ctrl-shift-g`, or pick `Git panel` in the command palette, to open the overlay on the current folder. To open it as a tab with specific options:
 
 ```sh
 herdr-app do tab.new --mod git-panel --props '{"folder":"/path/to/repo","tab":"prs","state":"open"}'
