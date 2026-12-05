@@ -1,6 +1,6 @@
 # ADR-011: The installer also installs the color themes
 
-- Status: Accepted
+- Status: Accepted; the keep rule of the third bullet is superseded by [ADR-012](ADR-012-installer-tracks-ownership-with-manifest.md) (an unedited recorded theme is now updated without `--force`)
 - Date: 2026-12-05
 - Supersedes: none
 

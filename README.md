@@ -50,13 +50,13 @@ A repository overlay with four tabs. (It was called `git-graph` until it grew pa
 curl -fsSL https://raw.githubusercontent.com/dhoaibao/herdr-mods/main/install.sh | sh
 ```
 
-[`install.sh`](install.sh) downloads the repository tarball and copies `git-panel` into your Herdr config home. It refuses to overwrite an existing install. If it finds the old `git-graph` mod, it moves that to `<home>/backups/` (so Herdr does not load two copies; nothing is deleted) and changes a `keys.json` binding to `mod.open:git-graph` into `mod.open:git-panel`, after a timestamped backup of the file. It also copies the five color themes this repo ships into `<home>/themes/`: a theme file you already have is left as it is unless you pass `--force`, which moves it to `<home>/backups/` first, and no theme is ever selected for you. Apart from a temporary download directory, it writes only inside the config home. Read it before piping it to a shell.
+[`install.sh`](install.sh) downloads the repository tarball and copies `git-panel` into your Herdr config home. It records the sha256 of every file it installs in `<home>/.herdr-mods.manifest` (outside `mods/`, so Herdr never loads it), and uses that record to update safely: run it again and a mod or theme you have not edited since it was installed is replaced without `--force` (the old copy moves to `<home>/backups/`), one that is already this version is left alone, and one you edited, or that this installer did not install, is kept with a warning until you pass `--force`. Files Herdr writes into the mod folder (`jsconfig.json`, `*.d.ts`) are not recorded and never count as edits. An install made before the manifest existed has no record, so the first run keeps it (unless its files match this version exactly, which it just records): run it once with `--force`, and later runs update by themselves. Without a sha256 tool (`sha256sum`, `shasum` or `openssl`) it cannot tell your edits apart, so it refuses an existing mod and keeps an existing theme unless you pass `--force`, and it writes no manifest. If it finds the old `git-graph` mod, it moves that to `<home>/backups/` (so Herdr does not load two copies; nothing is deleted) and changes a `keys.json` binding to `mod.open:git-graph` into `mod.open:git-panel`, after a timestamped backup of the file. It also copies the five color themes this repo ships into `<home>/themes/` under the same rule, and no theme is ever selected for you. Apart from a temporary download directory, it writes only inside the config home. Read it before piping it to a shell.
 
 Key binding: `keys.json` holds your whole keymap, so the installer never creates one (a file with a single key would replace Herdr's default shortcuts). If you already have one and `ctrl-shift-g` is free, it adds the binding with `jq` after saving a backup next to the file. Herdr treats any edited `keys.json` as yours and stops adding new default shortcuts to it. If `jq` is missing, the key is taken, there is no file, or the file is a symlink (dotfiles managers), the installer prints the line to add by hand.
 
 | Option / variable | Effect |
 | --- | --- |
-| `sh -s -- --force` | Replace an existing install or theme; the old copy moves to `<home>/backups/` |
+| `sh -s -- --force` | Replace a mod or theme that is kept because you edited it or the installer did not install it; the old copy moves to `<home>/backups/` |
 | `sh -s -- --no-keys` | Leave `keys.json` alone |
 | `sh -s -- -h`, `--help` | Print the options and exit without installing |
 | `HERDR_MODS_REF=<commit>` | Install a specific branch, tag or commit instead of `main` |
@@ -85,7 +85,7 @@ The installer copies these five themes into `<home>/themes/`, where Herdr offers
 | `one-dark-pro` | `#282c34` | `#abb2bf` | 6.6:1 | [`Binaryify/OneDark-Pro`](https://github.com/Binaryify/OneDark-Pro) |
 | `dracula` | `#282a36` | `#f8f8f2` | 13.4:1 | [`dracula/alacritty`](https://github.com/dracula/alacritty) |
 
-All are dark, and the default foreground of each is well above the WCAG AA minimum of 4.5:1 on its background (some ANSI slots, such as black and bright black, are dimmer). `one-dark-pro` has the lowest contrast of the five, and its selection is the upstream color flattened to `#rrggbb` because Herdr theme files take no alpha (see `themes/NOTICE.md`). Nothing is selected for you: pick one in Settings, or keep the theme you have. A theme file of the same name that is already there is kept unless you pass `--force`. Upstream attribution and licenses are in [`themes/NOTICE.md`](themes/NOTICE.md).
+All are dark, and the default foreground of each is well above the WCAG AA minimum of 4.5:1 on its background (some ANSI slots, such as black and bright black, are dimmer). `one-dark-pro` has the lowest contrast of the five, and its selection is the upstream color flattened to `#rrggbb` because Herdr theme files take no alpha (see `themes/NOTICE.md`). Nothing is selected for you: pick one in Settings, or keep the theme you have. A theme file you have not edited since the installer put it there is updated on a re-run; one you edited, or one of the same name that the installer did not install, is kept unless you pass `--force`. Upstream attribution and licenses are in [`themes/NOTICE.md`](themes/NOTICE.md).
 
 ### Usage
 
@@ -122,6 +122,7 @@ bun install                                       # dev tooling only (mods have 
 herdr-app check git-panel/mods/git-panel          # renders the initial state; also writes the .d.ts files
 bun run check                                     # eslint, prettier --check, shellcheck, tsc
 bun run format                                    # apply Prettier
+sh scripts/test-installer.sh                      # offline installer tests, in throwaway folders
 ```
 
 `bun run typecheck` reads the type declarations Herdr writes into the mod folder (`gpui-kit.d.ts`, git-ignored; it declares `gpui-kit`, `gpui-base` and `herdr`), so run `herdr-app check` once first. The pre-commit hook (Husky, `.husky/pre-commit`) runs the same checks and skips `typecheck` or `shellcheck` with a warning when their prerequisite is missing; `bun run check` itself fails in that case. The hook checks the working tree, not only what is staged. Bypass it with `git commit --no-verify` or `HUSKY=0`; a git client that cannot find `bun` (exit 127) needs bun on its PATH, for example via `~/.config/husky/init.sh`. The mods run in Herdr's own runtime, so ESLint assumes no Node or browser globals.

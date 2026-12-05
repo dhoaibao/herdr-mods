@@ -1,6 +1,6 @@
 # ADR-004: The installer never creates keys.json or overwrites a mod
 
-- Status: Accepted
+- Status: Accepted; the replacement rule of the first bullet is superseded by [ADR-012](ADR-012-installer-tracks-ownership-with-manifest.md) (an unedited recorded mod is now updated without `--force`)
 - Date: 2026-11-09
 - Supersedes: none
 

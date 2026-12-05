@@ -8,7 +8,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "shellcheck": "shellcheck install.sh .husky/pre-commit",
+    "shellcheck": "shellcheck install.sh scripts/test-installer.sh .husky/pre-commit",
     "check": "bun run lint && bun run format:check && bun run shellcheck && bun run typecheck",
     "prepare": "husky"
   },
