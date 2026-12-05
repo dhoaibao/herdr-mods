@@ -95,7 +95,7 @@ main() {
   if [ -n "${HERDR_MODS_SRC:-}" ]; then
     SRC="$HERDR_MODS_SRC/$MOD/mods/$MOD"
     KEYS_SRC="$HERDR_MODS_SRC/$MOD/keys.json"
-    THEMES_SRC="$HERDR_MODS_SRC/$MOD/themes"
+    THEMES_SRC="$HERDR_MODS_SRC/themes"
   else
     command -v curl >/dev/null 2>&1 || die "curl is required"
     command -v tar >/dev/null 2>&1 || die "tar is required"
@@ -105,7 +105,7 @@ main() {
     [ -n "$ROOT" ] || die "empty archive"
     SRC="$ROOT/$MOD/mods/$MOD"
     KEYS_SRC="$ROOT/$MOD/keys.json"
-    THEMES_SRC="$ROOT/$MOD/themes"
+    THEMES_SRC="$ROOT/themes"
   fi
   [ -f "$SRC/mod.json" ] || die "mod sources not found at $SRC"
 

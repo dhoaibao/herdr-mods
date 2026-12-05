@@ -65,7 +65,7 @@ Key binding: `keys.json` holds your whole keymap, so the installer never creates
 
 Set variables on the `sh` side of the pipe: `curl -fsSL <url> | HERDR_MODS_REF=<commit> sh`. For a fully pinned install, use the same commit in the `install.sh` URL instead of `main`.
 
-Manual install: copy `git-panel/mods/git-panel` to `~/.config/herdr-app/mods/`, and for the themes copy `git-panel/themes/catppuccin-mocha.json` and `git-panel/themes/tokyo-night.json` to `~/.config/herdr-app/themes/`. If you have a `~/.config/herdr-app/keys.json` (a keys file is yours to merge, never replace), add [`git-panel/keys.json`](git-panel/keys.json) to it:
+Manual install: copy `git-panel/mods/git-panel` to `~/.config/herdr-app/mods/`, and for the themes copy `themes/catppuccin-mocha.json` and `themes/tokyo-night.json` to `~/.config/herdr-app/themes/`. If you have a `~/.config/herdr-app/keys.json` (a keys file is yours to merge, never replace), add [`git-panel/keys.json`](git-panel/keys.json) to it:
 
 ```json
 { "global": { "ctrl-shift-g": "mod.open:git-panel" } }
@@ -82,7 +82,7 @@ The installer copies these two themes into `<home>/themes/`, where Herdr offers 
 | `catppuccin-mocha` | `#1e1e2e` | `#cdd6f4` | 11.3:1 | [`catppuccin/alacritty`](https://github.com/catppuccin/alacritty) |
 | `tokyo-night` | `#1a1b26` | `#c0caf5` | 10.6:1 | [`folke/tokyonight.nvim`](https://github.com/folke/tokyonight.nvim) |
 
-Both are dark, and the default foreground of each is well above the WCAG AA minimum of 4.5:1 on its background (some ANSI slots, such as black and bright black, are dimmer). Nothing is selected for you: pick one in Settings, or keep the theme you have. A theme file of the same name that is already there is kept unless you pass `--force`. Upstream attribution and licenses are in [`git-panel/themes/NOTICE.md`](git-panel/themes/NOTICE.md).
+Both are dark, and the default foreground of each is well above the WCAG AA minimum of 4.5:1 on its background (some ANSI slots, such as black and bright black, are dimmer). Nothing is selected for you: pick one in Settings, or keep the theme you have. A theme file of the same name that is already there is kept unless you pass `--force`. Upstream attribution and licenses are in [`themes/NOTICE.md`](themes/NOTICE.md).
 
 ### Usage
 

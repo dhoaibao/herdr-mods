@@ -14,7 +14,7 @@ The repository ships two themes, both pinned to named upstream commits and both 
 
 `install.sh` also installs the themes, with the same restraint it applies to a mod and to `keys.json`:
 
-- It installs exactly two file names, `catppuccin-mocha.json` and `tokyo-night.json`, from the same source root it already resolves for the mod and `keys.json` (`<mod>/themes` in a checkout or in the downloaded tarball). `NOTICE.md` in that folder is attribution for the repository and is never installed.
+- It installs exactly two file names, `catppuccin-mocha.json` and `tokyo-night.json`, from the same source root it already resolves for the mod and `keys.json` (`themes/` at the repo root in a checkout or in the downloaded tarball). `NOTICE.md` in that folder is attribution for the repository and is never installed.
 - A source without those files is reported and skipped, and no empty `themes/` folder is created, so an older `HERDR_MODS_REF` or an unrelated local source still installs the mod.
 - A destination theme file is the user's once it exists: it is kept, with one line saying so, unless `--force` is given. The mod install still succeeds in that case.
 - A theme is copied into a private staging folder that `mktemp -d` creates inside the config home, so the copy never writes through a path someone else prepared, and the staging folder is removed on every exit. It is then published with a hard link, which fails instead of replacing whatever sits at the name, so a file that appeared since the check is never overwritten unbacked; a directory at the name is rejected rather than used as a container.
@@ -26,6 +26,10 @@ The repository ships two themes, both pinned to named upstream commits and both 
 
 - Installing gives a user two usable themes in Settings without further steps; choosing one stays their decision.
 - `--force` now replaces theme files too, so the README option table says so.
-- The themes carry upstream attribution and licenses in `git-panel/themes/NOTICE.md`; the Tokyo Night palette file declares MIT while its repository states Apache-2.0, so both notices are kept.
+- The themes carry upstream attribution and licenses in `themes/NOTICE.md`; the Tokyo Night palette file declares MIT while its repository states Apache-2.0, so both notices are kept.
 - Herdr's gallery entry for this repository still carries `mods/git-panel/` and the mod's `keys.json` only; the themes arrive through `install.sh` (see [publish a mod](../runbooks/publish-mod.md)).
 - The offline installer runbook gains the theme cases (fresh, kept, forced, source without themes, symlinked `themes/`).
+
+## Amendment: themes live at the repo root
+
+Themes are not part of any mod, so they moved from `git-panel/themes/` to a top-level `themes/` folder beside the mod folders. `install.sh` reads `themes/` from the same source root (`$HERDR_MODS_SRC` or the downloaded tarball) instead of `<mod>/themes`; installed behavior is unchanged. A source from before this move has no top-level `themes/`, so its themes are skipped as for any source without them. The repo layout is now: one folder per mod (`<mod>/mods/<mod>/`, `keys.json`, `RECIPE.md`, `preview.png`), plus `themes/`, which is not a mod and is not published to the gallery.
