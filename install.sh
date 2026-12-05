@@ -18,9 +18,10 @@
 # never overwrites an existing mod without --force, never creates keys.json (a file with one
 # key would replace Herdr's default shortcuts), and never replaces a key binding you have.
 #
-# It also installs the color themes this repo ships (themes/catppuccin-mocha.json and
-# themes/tokyo-night.json) into <home>/themes/. A theme file you already have is kept unless
-# --force is given, and no theme is selected for you: pick one in Herdr's Settings.
+# It also installs the five color themes this repo ships (themes/catppuccin-mocha.json,
+# tokyo-night.json, github-dark-default.json, one-dark-pro.json and dracula.json) into
+# <home>/themes/. A theme file you already have is kept unless --force is given, and no theme
+# is selected for you: pick one in Herdr's Settings.
 # The one exception is the rename: an old git-graph mod is moved to <home>/backups/ and a key
 # bound to mod.open:git-graph is pointed at git-panel (backup kept next to keys.json).
 #
@@ -36,7 +37,7 @@ Usage: install.sh [--force] [--no-keys]
   --force      replace an existing git-panel mod or theme (old copies move to <home>/backups/)
   --no-keys    do not touch keys.json
 
-Themes: the two theme files this repo ships are installed into <home>/themes/ unless you
+Themes: the five theme files this repo ships are installed into <home>/themes/ unless you
 already have a file of that name.
 
 Environment: HERDR_APP_HOME (config home), HERDR_MODS_REF (branch, tag or commit),
@@ -201,10 +202,10 @@ main() {
 
   # 4. Install the themes this repo ships. Herdr reads themes/*.json from the config home, so a
   #    file there is the person's once it exists: it is kept unless --force is given. Only these
-  #    two names are installed, and a source without them is skipped rather than an empty folder
+  #    five names are installed, and a source without them is skipped rather than an empty folder
   #    being created.
   THEMES_INSTALLED=0
-  for THEME in catppuccin-mocha.json tokyo-night.json; do
+  for THEME in catppuccin-mocha.json tokyo-night.json github-dark-default.json one-dark-pro.json dracula.json; do
     THEME_SRC="$THEMES_SRC/$THEME"
     THEME_DST="$HOME_DIR/themes/$THEME"
     if [ ! -f "$THEME_SRC" ] || [ -L "$THEME_SRC" ]; then

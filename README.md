@@ -50,7 +50,7 @@ A repository overlay with four tabs. (It was called `git-graph` until it grew pa
 curl -fsSL https://raw.githubusercontent.com/dhoaibao/herdr-mods/main/install.sh | sh
 ```
 
-[`install.sh`](install.sh) downloads the repository tarball and copies `git-panel` into your Herdr config home. It refuses to overwrite an existing install. If it finds the old `git-graph` mod, it moves that to `<home>/backups/` (so Herdr does not load two copies; nothing is deleted) and changes a `keys.json` binding to `mod.open:git-graph` into `mod.open:git-panel`, after a timestamped backup of the file. It also copies the two color themes this repo ships into `<home>/themes/`: a theme file you already have is left as it is unless you pass `--force`, which moves it to `<home>/backups/` first, and no theme is ever selected for you. Apart from a temporary download directory, it writes only inside the config home. Read it before piping it to a shell.
+[`install.sh`](install.sh) downloads the repository tarball and copies `git-panel` into your Herdr config home. It refuses to overwrite an existing install. If it finds the old `git-graph` mod, it moves that to `<home>/backups/` (so Herdr does not load two copies; nothing is deleted) and changes a `keys.json` binding to `mod.open:git-graph` into `mod.open:git-panel`, after a timestamped backup of the file. It also copies the five color themes this repo ships into `<home>/themes/`: a theme file you already have is left as it is unless you pass `--force`, which moves it to `<home>/backups/` first, and no theme is ever selected for you. Apart from a temporary download directory, it writes only inside the config home. Read it before piping it to a shell.
 
 Key binding: `keys.json` holds your whole keymap, so the installer never creates one (a file with a single key would replace Herdr's default shortcuts). If you already have one and `ctrl-shift-g` is free, it adds the binding with `jq` after saving a backup next to the file. Herdr treats any edited `keys.json` as yours and stops adding new default shortcuts to it. If `jq` is missing, the key is taken, there is no file, or the file is a symlink (dotfiles managers), the installer prints the line to add by hand.
 
@@ -65,7 +65,7 @@ Key binding: `keys.json` holds your whole keymap, so the installer never creates
 
 Set variables on the `sh` side of the pipe: `curl -fsSL <url> | HERDR_MODS_REF=<commit> sh`. For a fully pinned install, use the same commit in the `install.sh` URL instead of `main`.
 
-Manual install: copy `git-panel/mods/git-panel` to `~/.config/herdr-app/mods/`, and for the themes copy `themes/catppuccin-mocha.json` and `themes/tokyo-night.json` to `~/.config/herdr-app/themes/`. If you have a `~/.config/herdr-app/keys.json` (a keys file is yours to merge, never replace), add [`git-panel/keys.json`](git-panel/keys.json) to it:
+Manual install: copy `git-panel/mods/git-panel` to `~/.config/herdr-app/mods/`, and for the themes copy the `themes/*.json` files (not `NOTICE.md`) to `~/.config/herdr-app/themes/`. If you have a `~/.config/herdr-app/keys.json` (a keys file is yours to merge, never replace), add [`git-panel/keys.json`](git-panel/keys.json) to it:
 
 ```json
 { "global": { "ctrl-shift-g": "mod.open:git-panel" } }
@@ -75,14 +75,17 @@ Herdr hot-reloads mods, so no restart is needed.
 
 ### Themes
 
-The installer copies these two themes into `<home>/themes/`, where Herdr offers them in Settings:
+The installer copies these five themes into `<home>/themes/`, where Herdr offers them in Settings:
 
 | Theme | Background | Foreground | Contrast | Upstream |
 | --- | --- | --- | --- | --- |
 | `catppuccin-mocha` | `#1e1e2e` | `#cdd6f4` | 11.3:1 | [`catppuccin/alacritty`](https://github.com/catppuccin/alacritty) |
 | `tokyo-night` | `#1a1b26` | `#c0caf5` | 10.6:1 | [`folke/tokyonight.nvim`](https://github.com/folke/tokyonight.nvim) |
+| `github-dark-default` | `#0d1117` | `#e6edf3` | 16.0:1 | [`projekt0n/github-theme-contrib`](https://github.com/projekt0n/github-theme-contrib) |
+| `one-dark-pro` | `#282c34` | `#abb2bf` | 6.6:1 | [`Binaryify/OneDark-Pro`](https://github.com/Binaryify/OneDark-Pro) |
+| `dracula` | `#282a36` | `#f8f8f2` | 13.4:1 | [`dracula/alacritty`](https://github.com/dracula/alacritty) |
 
-Both are dark, and the default foreground of each is well above the WCAG AA minimum of 4.5:1 on its background (some ANSI slots, such as black and bright black, are dimmer). Nothing is selected for you: pick one in Settings, or keep the theme you have. A theme file of the same name that is already there is kept unless you pass `--force`. Upstream attribution and licenses are in [`themes/NOTICE.md`](themes/NOTICE.md).
+All are dark, and the default foreground of each is well above the WCAG AA minimum of 4.5:1 on its background (some ANSI slots, such as black and bright black, are dimmer). `one-dark-pro` has the lowest contrast of the five, and its selection is the upstream color flattened to `#rrggbb` because Herdr theme files take no alpha (see `themes/NOTICE.md`). Nothing is selected for you: pick one in Settings, or keep the theme you have. A theme file of the same name that is already there is kept unless you pass `--force`. Upstream attribution and licenses are in [`themes/NOTICE.md`](themes/NOTICE.md).
 
 ### Usage
 

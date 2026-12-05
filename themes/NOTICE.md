@@ -1,8 +1,9 @@
 # Theme notices
 
-The two theme files beside this notice are palettes taken from other projects. `install.sh` copies
-`catppuccin-mocha.json` and `tokyo-night.json` into the Herdr config home's `themes/` folder; this
-notice file is not installed and stays in the repository.
+The five theme files beside this notice are palettes taken from other projects. `install.sh` copies
+`catppuccin-mocha.json`, `tokyo-night.json`, `github-dark-default.json`, `one-dark-pro.json` and
+`dracula.json` into the Herdr config home's `themes/` folder; this notice file is not installed and
+stays in the repository.
 
 ## Catppuccin Mocha
 
@@ -254,4 +255,93 @@ The full text of that repository's `LICENSE` at the pinned commit follows, unabr
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+```
+
+## GitHub Dark Default
+
+- Source: `projekt0n/github-theme-contrib`, file `themes/wezterm/github_dark_default.toml`, commit `e0d4d1c8a0c02c0d1b489fa195fb934fdde2d089`. The same commit's `themes/kitty/github_dark_default.conf` carries the same background, foreground, cursor and 16 ANSI colors; only the wezterm file defines a selection (`selection_bg`), so that file is the source.
+- This is a terminal port by the author of the GitHub VS Code theme. It does not come from `primer/github-vscode-theme`, so it can lag Primer's current palette.
+- License: MIT, `Copyright (c) 2022 projekt0n` (the repository's `LICENSE` at the pinned commit; its copyright line has a stray combining overline, U+0305, after the name, which is left out here)
+
+```
+MIT License
+
+Copyright (c) 2022 projekt0n
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## One Dark Pro
+
+- Source: `Binaryify/OneDark-Pro`, file `themes/OneDark-Pro.json` (the default "One Dark Pro" variant), commit `a191df83c961bfce42e2233ae93525eb2809b6ea`. The repository ships VS Code theme JSON only, so the values come from its `terminal.*` keys: `terminal.background`, `terminal.foreground`, `terminal.ansi*`, and `editorCursor.foreground` for the cursor, which has no terminal-specific key.
+- Derived value: upstream gives the terminal selection as `terminal.selectionBackground` `#abb2bf30`, a color with alpha, and Herdr theme files take `#rrggbb` only. `selection` is that color at alpha 0x30 flattened over the `#282c34` background: `#41454e`. Every other color is the upstream value.
+- License: MIT, `Copyright (c) 2013-2022 Binaryify` (the repository's `LICENSE.txt` at the pinned commit)
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2013-2022 Binaryify
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+## Dracula
+
+- Source: `dracula/alacritty`, file `dracula.toml`, commit `9ae0fdedd423803f0401f6e7a23cd2bb88c175b2`. The file's selection is `text = "CellForeground"` on `background = "#44475a"`; only the background is stored, since a theme file has no selection text color.
+- License: MIT, `Copyright (c) 2018 Dracula Theme` (the repository's `LICENSE` at the pinned commit)
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2018 Dracula Theme
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
