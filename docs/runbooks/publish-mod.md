@@ -7,6 +7,8 @@ Make a mod appear at herdr.dev/mods.
 ## Prerequisites
 
 - A public GitHub repo with, per mod, a folder containing `mods/<name>/`, `RECIPE.md` and `preview.png` (see [take-preview-image](take-preview-image.md)).
+
+A gallery entry carries a mod's `mods/<name>/` folder and its `keys.json`, and nothing else: the theme files this repo ships are installed by `install.sh` instead ([ADR-011](../decisions/ADR-011-installer-ships-themes.md)).
 - `RECIPE.md` in Herdr's six-part format ([reference](../references/herdr-mod-sharing.md)).
 - Everything committed and pushed; you are signed in to GitHub as the repo owner.
 

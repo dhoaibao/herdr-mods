@@ -17,6 +17,10 @@
 # Apart from a temporary directory, the script only writes inside the Herdr config home. It
 # never overwrites an existing mod without --force, never creates keys.json (a file with one
 # key would replace Herdr's default shortcuts), and never replaces a key binding you have.
+#
+# It also installs the color themes this repo ships (themes/catppuccin-mocha.json and
+# themes/tokyo-night.json) into <home>/themes/. A theme file you already have is kept unless
+# --force is given, and no theme is selected for you: pick one in Herdr's Settings.
 # The one exception is the rename: an old git-graph mod is moved to <home>/backups/ and a key
 # bound to mod.open:git-graph is pointed at git-panel (backup kept next to keys.json).
 #
@@ -29,8 +33,11 @@ usage() {
   cat <<'EOF'
 Usage: install.sh [--force] [--no-keys]
 
-  --force      replace an existing git-panel mod (the old one is moved to <home>/backups/)
+  --force      replace an existing git-panel mod or theme (old copies move to <home>/backups/)
   --no-keys    do not touch keys.json
+
+Themes: the two theme files this repo ships are installed into <home>/themes/ unless you
+already have a file of that name.
 
 Environment: HERDR_APP_HOME (config home), HERDR_MODS_REF (branch, tag or commit),
 HERDR_MODS_SRC (local checkout, skips the download).
@@ -53,6 +60,7 @@ cleanup() {
   rm -rf "$TMP"
   if [ -n "${STAGE:-}" ]; then rm -rf "$STAGE"; fi
   if [ -n "${KEYS_NEW:-}" ]; then rm -f "$KEYS_NEW"; fi
+  if [ -n "${THEME_STAGE:-}" ]; then rm -rf "$THEME_STAGE"; fi
 }
 
 main() {
@@ -63,6 +71,8 @@ main() {
   KEYS=1
   STAGE=""
   KEYS_NEW=""
+  THEME_STAGE=""
+  THEMES_SRC=""
   OLD=""
   ADDED=0
   MIGRATED=0
@@ -85,6 +95,7 @@ main() {
   if [ -n "${HERDR_MODS_SRC:-}" ]; then
     SRC="$HERDR_MODS_SRC/$MOD/mods/$MOD"
     KEYS_SRC="$HERDR_MODS_SRC/$MOD/keys.json"
+    THEMES_SRC="$HERDR_MODS_SRC/$MOD/themes"
   else
     command -v curl >/dev/null 2>&1 || die "curl is required"
     command -v tar >/dev/null 2>&1 || die "tar is required"
@@ -94,6 +105,7 @@ main() {
     [ -n "$ROOT" ] || die "empty archive"
     SRC="$ROOT/$MOD/mods/$MOD"
     KEYS_SRC="$ROOT/$MOD/keys.json"
+    THEMES_SRC="$ROOT/$MOD/themes"
   fi
   [ -f "$SRC/mod.json" ] || die "mod sources not found at $SRC"
 
@@ -187,10 +199,108 @@ main() {
     say "$HOME_DIR/keys.json still binds mod.open:git-graph, which no longer exists. Replace it with mod.open:$MOD yourself."
   fi
 
+  # 4. Install the themes this repo ships. Herdr reads themes/*.json from the config home, so a
+  #    file there is the person's once it exists: it is kept unless --force is given. Only these
+  #    two names are installed, and a source without them is skipped rather than an empty folder
+  #    being created.
+  THEMES_INSTALLED=0
+  for THEME in catppuccin-mocha.json tokyo-night.json; do
+    THEME_SRC="$THEMES_SRC/$THEME"
+    THEME_DST="$HOME_DIR/themes/$THEME"
+    if [ ! -f "$THEME_SRC" ] || [ -L "$THEME_SRC" ]; then
+      say "Skipped theme $THEME: this source does not have it"
+      continue
+    fi
+    # A symlinked themes/ (or one that is a file) is left alone: a theme write must never travel
+    # through it, and a dangling link would take the file somewhere the person cannot see.
+    if [ -L "$HOME_DIR/themes" ] || { [ -e "$HOME_DIR/themes" ] && [ ! -d "$HOME_DIR/themes" ]; }; then
+      say "Skipped theme $THEME: $HOME_DIR/themes is not a plain directory; left it alone"
+      continue
+    fi
+    if [ -e "$THEME_DST" ] || [ -L "$THEME_DST" ]; then
+      if [ "$FORCE" -ne 1 ]; then
+        say "Kept your theme $THEME (--force replaces it and moves the old file to backups/)"
+        continue
+      fi
+      # Only a regular file is backed up and replaced: a link would turn dangling once moved into
+      # backups/, and a directory is not a theme file. Anything else is the person's to sort out.
+      if [ -L "$THEME_DST" ] || [ ! -f "$THEME_DST" ]; then
+        say "Kept your theme $THEME: $THEME_DST is not a regular file, so nothing was replaced"
+        continue
+      fi
+      if [ -L "$HOME_DIR/backups" ] || { [ -e "$HOME_DIR/backups" ] && [ ! -d "$HOME_DIR/backups" ]; }; then
+        say "Kept your theme $THEME: $HOME_DIR/backups is not a plain directory, so nothing was replaced"
+        continue
+      fi
+      if ! mkdir -p "$HOME_DIR/backups"; then
+        say "Kept your theme $THEME: could not create $HOME_DIR/backups"
+        continue
+      fi
+      # Timestamped like the mod backups, with a counter so two runs in the same second never
+      # overwrite each other's backup.
+      THEME_OLD="$HOME_DIR/backups/$THEME-$(date +%Y%m%d%H%M%S)-$$"
+      THEME_N=1
+      while [ -e "$THEME_OLD" ] || [ -L "$THEME_OLD" ]; do
+        THEME_OLD="$HOME_DIR/backups/$THEME-$(date +%Y%m%d%H%M%S)-$$-$THEME_N"
+        THEME_N=$((THEME_N + 1))
+      done
+    else
+      THEME_OLD=""
+      if ! mkdir -p "$HOME_DIR/themes"; then
+        say "Skipped theme $THEME: could not create $HOME_DIR/themes"
+        continue
+      fi
+    fi
+    # Staged in a private directory made exclusively inside the config home (mktemp -d), so the copy
+    # never writes through a path someone else prepared and the destination only ever receives a
+    # whole file. THEME_STAGE stays set until the directory is gone; cleanup removes it on any exit.
+    if ! THEME_STAGE=$(mktemp -d "$HOME_DIR/.theme.XXXXXX"); then
+      THEME_STAGE=""
+      say "Skipped theme $THEME: could not create a staging folder inside $HOME_DIR"
+      continue
+    fi
+    if ! cp "$THEME_SRC" "$THEME_STAGE/$THEME" || [ ! -s "$THEME_STAGE/$THEME" ]; then
+      rm -rf "$THEME_STAGE"
+      THEME_STAGE=""
+      say "Skipped theme $THEME: could not stage it inside $HOME_DIR"
+      continue
+    fi
+    if [ -n "$THEME_OLD" ] && ! mv "$THEME_DST" "$THEME_OLD"; then
+      rm -rf "$THEME_STAGE"
+      THEME_STAGE=""
+      say "Kept your theme $THEME: could not move it to $HOME_DIR/backups/"
+      continue
+    fi
+    # Published with a hard link, which fails instead of replacing whatever now sits at the name
+    # (a file or link that appeared since the check above), so nothing is overwritten unbacked.
+    # A directory at the name is rejected first: ln would put the file inside it.
+    if [ ! -d "$THEME_DST" ] && ln "$THEME_STAGE/$THEME" "$THEME_DST" 2>/dev/null; then
+      rm -rf "$THEME_STAGE"
+      THEME_STAGE=""
+      THEMES_INSTALLED=$((THEMES_INSTALLED + 1))
+      say "Installed theme $THEME to $THEME_DST"
+    else
+      rm -rf "$THEME_STAGE"
+      THEME_STAGE=""
+      # The old file was already moved aside: put it back, again without replacing anything.
+      if [ -n "$THEME_OLD" ]; then
+        if ln "$THEME_OLD" "$THEME_DST" 2>/dev/null; then
+          rm -f "$THEME_OLD"
+          die "could not install theme $THEME; your previous file is back in place"
+        fi
+        die "could not install theme $THEME; your previous file is kept at $THEME_OLD"
+      fi
+      die "could not install theme $THEME: $THEME_DST appeared or could not be written; left it alone"
+    fi
+  done
+
   say ""
   say "Done. Herdr hot-reloads mods."
   if [ "$ADDED" -eq 1 ]; then say "Press ctrl-shift-g to open git-panel."; fi
   if [ "$MIGRATED" -eq 1 ]; then say "The key you had bound to git-graph now opens git-panel."; fi
+  if [ "$THEMES_INSTALLED" -gt 0 ]; then
+    say "Themes are in $HOME_DIR/themes. Pick one in Settings; none was selected for you."
+  fi
   say "The Pull requests tab needs the GitHub CLI: https://cli.github.com (gh auth login)."
 }
 

@@ -6,7 +6,7 @@ Check `install.sh` without touching your real Herdr config, offline first and th
 
 ## Prerequisites
 
-- `sh`, `dash`, `shellcheck`, `jq` (needed for the key merge), `curl` and `tar`.
+- `sh`, `dash`, `shellcheck`, `jq` (needed for the key merge), `git` (for the pre-theme source fixture), `curl` and `tar`.
 - A shell in the repo root.
 - For the download test: the script and mod are pushed to GitHub, and the repo is public.
 
@@ -22,11 +22,17 @@ Check `install.sh` without touching your real Herdr config, offline first and th
    - an old `mods/git-graph` folder: moved to `$H/backups/git-graph-<timestamp>`, `mods/` holds only `git-panel`; with `--no-keys` it is moved and `keys.json` is untouched;
    - a `keys.json` that binds `mod.open:git-graph` (on `ctrl-shift-g` or another key): the value becomes `mod.open:git-panel`, other keys are preserved, a `.bak-<timestamp>` exists, and `ctrl-shift-g` is not added a second time; with a symlink, two JSON documents or no `jq`: untouched and a note says what to change;
    - `--no-keys`, a missing `$H`, and a `$H` containing spaces.
+   - a fresh home: `$H/themes/catppuccin-mocha.json` and `$H/themes/tokyo-night.json` exist and match `git-panel/themes/` byte for byte, and no `.theme.*` staging folder is left in `$H`;
+   - `$H/themes/catppuccin-mocha.json` already holding your own file: kept with one line saying so, while the mod and `tokyo-night.json` still install; with `--force` the old file is under `$H/backups/` as `catppuccin-mocha.json-<timestamp>-<pid>`, with a counter if that name is taken;
+   - `$H/themes` as a symlink or a plain file: left alone, one line per theme, nothing written through it; `$H/backups` as a symlink or a plain file: no theme is replaced with `--force`, but an absent theme still installs; test each in its own fresh home;
+   - with `--force`, `$H/themes/tokyo-night.json` as a symlink (relative or dangling) or as a directory holding a sentinel file: left alone with a line, `$H/backups` empty;
+   - a pre-made `$H/.theme.*` entry (a file or link) never receives or leaks the copy, and no `$H/.theme.*` staging folder from the run is left.
+   - `HERDR_MODS_SRC` pointing at a source without `themes/` (a clone of a commit made before the themes, running this installer): the mod installs, each theme is reported as skipped, and `$H/themes` is not created.
 3. Real download into a throwaway home: `H=$(mktemp -d) && curl -fsSL https://raw.githubusercontent.com/dhoaibao/herdr-mods/main/install.sh | HERDR_APP_HOME=${H:?} sh`. Pin a commit with `HERDR_MODS_REF=<sha>` (on the `sh` side of the pipe).
 
 ## Verify
 
-`"$H/mods/git-panel/mod.json"` exists, no `"$H"/.install-*` or `"$H"/.keys.json.*` leftovers remain, and `herdr-app check "$H/mods/git-panel"` passes.
+`"$H/mods/git-panel/mod.json"` exists, no `"$H"/.install-*`, `"$H"/.theme.*` or `"$H"/.keys.json.*` leftovers remain, `herdr-app check "$H/mods/git-panel"` passes, and (when the source has them) `"$H/themes/catppuccin-mocha.json"` and `"$H/themes/tokyo-night.json"` match `git-panel/themes/`.
 
 ## Troubleshooting
 

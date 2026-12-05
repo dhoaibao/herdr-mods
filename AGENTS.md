@@ -3,7 +3,7 @@
 
 ## Repository Purpose
 
-Source repo for Herdr desktop-app mods, one folder per mod, laid out like a Herdr config home (`<mod>/mods/<mod>/`, optional `keys.json`, `RECIPE.md`, `preview.png`). Currently ships `git-panel`. Origin: `dhoaibao/herdr-mods`.
+Source repo for Herdr desktop-app mods, one folder per mod, laid out like a Herdr config home (`<mod>/mods/<mod>/`, optional `keys.json`, `themes/`, `RECIPE.md`, `preview.png`). Currently ships `git-panel`. Origin: `dhoaibao/herdr-mods`.
 
 ## Project Operating Guide
 
@@ -13,7 +13,8 @@ Source repo for Herdr desktop-app mods, one folder per mod, laid out like a Herd
 - `git-panel/keys.json`: keys the mod expects; users merge it into `~/.config/herdr-app/keys.json`.
 - `git-panel/RECIPE.md`: brief to rebuild the mod. Update it when behavior or gotchas change.
 - `README.md`: mod table, trust note, install steps.
-- `install.sh`: curl-installable POSIX installer (tarball download, never overwrites without `--force`, adds `ctrl-shift-g` to an existing `keys.json` only when free and never creates one, moves an old `git-graph` mod to `<home>/backups/` and points a `mod.open:git-graph` binding at `git-panel` (ADR-004), since a one-key file would replace Herdr's default shortcuts). Keep the README install table in step with its options and variables.
+- `install.sh`: curl-installable POSIX installer (tarball download, never overwrites without `--force`, adds `ctrl-shift-g` to an existing `keys.json` only when free and never creates one, moves an old `git-graph` mod to `<home>/backups/` and points a `mod.open:git-graph` binding at `git-panel` (ADR-004), since a one-key file would replace Herdr's default shortcuts). It also installs the themes in `git-panel/themes/` into `<home>/themes/`: only those two file names, a source without them is skipped, an existing theme file is kept unless `--force` moves it (a regular file only) to `<home>/backups/` first, a symlink, directory or unsafe `themes/`/`backups/` is left alone, publishing never overwrites an entry that appeared meanwhile, and no theme is selected for the user (ADR-011). Keep the README install table in step with its options and variables.
+- `git-panel/themes/`: the two theme files the installer copies into the config home's `themes/` folder (`catppuccin-mocha.json`, `tokyo-night.json`, pinned to named upstream commits) and `NOTICE.md` with their attribution, which is never installed (ADR-011).
 - `git-panel/preview.png` (Graph tab) and `git-panel/preview-config.png` (Config tab, opened with `"scope":"local"` so `~/.gitconfig` stays out): cropped `herdr-app shot` of the mod on a throwaway demo repo; never include the Herdr sidebar or real workspace names.
 
 ### Canonical sources and generated files
@@ -36,7 +37,7 @@ See [docs/README.md](docs/README.md) for where docs go and how to name them.
 - `bun install` (also activates the Husky pre-commit hook, `.husky/pre-commit`, which runs the same checks and skips `typecheck`/`shellcheck` with a warning when `gpui-kit.d.ts`/`shellcheck` are missing), then `bun run check` (ESLint, Prettier check, shellcheck, `tsc` type check; it fails when a prerequisite is missing). The hook checks the working tree, not only the index; bypass with `--no-verify` or `HUSKY=0`. Scripts: `lint`, `typecheck`, `format`, `format:check`, `shellcheck`. Dev tooling only; mods have no dependencies, and `package.json`/`bun.lock` are not part of an install.
 - `typecheck` needs the git-ignored `gpui-kit.d.ts` Herdr writes into the mod folder (it declares `gpui-kit`, `gpui-base` and `herdr`): run `herdr-app check git-panel/mods/git-panel` first on a machine with Herdr (they are absent on a fresh clone and in CI).
 - `herdr-app check git-panel/mods/git-panel` (renders the initial state only).
-- `shellcheck install.sh` (also in `bun run check`); test it offline with a throwaway `HERDR_APP_HOME` and `HERDR_MODS_SRC=$PWD`, never against the real config home.
+- `shellcheck install.sh` (also in `bun run check`); test it offline with a throwaway `HERDR_APP_HOME` and `HERDR_MODS_SRC=$PWD`, never against the real config home. The theme cases (fresh, kept, `--force`, source without themes, symlinked `themes/`) are in [test the installer](docs/runbooks/test-installer.md).
 - Gap: no automated tests; handlers and later UI states need manual use in the app.
 <!-- b-init-managed:end -->
 
